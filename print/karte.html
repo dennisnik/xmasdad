@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A5; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 148mm; height: 210mm; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Playfair Display", serif; }
+  .card {
+    position: absolute; inset: 8mm;
+    border: 2.2mm solid #b01e35;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .card::after { content: ""; position: absolute; inset: 2.5mm; border: .4mm solid #f29a1f; pointer-events: none; }
+  .top { font-size: 15mm; line-height: 1; }
+  h1 { color: #b01e35; font-weight: 700; font-size: 12mm; margin: 9mm 0 9mm; }
+  .qr { width: 78mm; height: 78mm; display: block; }
+  .hint { font-style: italic; font-weight: 500; font-size: 6mm; color: #0b1530; margin-top: 10mm; }
+  .stars { position: absolute; bottom: 7mm; font-size: 5mm; letter-spacing: 3mm; color: #f29a1f; }
+</style></head>
+<body><div class="card">
+  <div class="top">🎄</div>
+  <h1>Для папы</h1>
+  <img class="qr" src="../qr-code.svg" alt="QR">
+  <p class="hint">Наведи камеру телефона ✨</p>
+  <div class="stars">★ ★ ★</div>
+</div></body></html>
