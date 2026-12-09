@@ -142,6 +142,19 @@
   .game.picked { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(242,154,31,.35), 0 12px 30px rgba(0,0,0,.35); }
   .game.dim { opacity: .55; }
   .game img { width: 66px; height: 72px; object-fit: contain; flex-shrink: 0; }
+  .game .crest {
+    width: 66px; height: 66px; flex-shrink: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--blue), #0a3566); color: #fff;
+    font-weight: 700; font-size: 17px; letter-spacing: .5px;
+    box-shadow: inset 0 0 0 3px var(--orange);
+  }
+  .game .comp {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px;
+    background: #e6ecf7; color: var(--blue);
+  }
+  .game .comp.euro { background: #fff1dc; color: #b8650a; }
   .game .vs { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #6b7593; font-weight: 500; }
   .game .team { font-size: 19px; font-weight: 700; line-height: 1.2; margin: 2px 0 8px; }
   .game .meta { font-size: 14.5px; line-height: 1.5; color: #39425e; }
@@ -201,26 +214,7 @@
   <h2>Выбери игру</h2>
   <p class="sub">Нажми на матч, который тебе нравится больше</p>
 
-  <div class="games">
-    <button class="game" data-choice="bayern">
-      <span class="badge">✓ Выбрано</span>
-      <img src="assets/logo-bayern.png" alt="FC Bayern Basketball">
-      <span>
-        <span class="vs">Skyliners против</span>
-        <span class="team" style="display:block">FC Bayern Basketball</span>
-        <span class="meta">📅 Вс, 10 января 2027<br>🕕 18:00</span>
-      </span>
-    </button>
-    <button class="game" data-choice="mbc">
-      <span class="badge">✓ Выбрано</span>
-      <img src="assets/logo-mbc.png" alt="Syntainics MBC">
-      <span>
-        <span class="vs">Skyliners против</span>
-        <span class="team" style="display:block">Syntainics MBC</span>
-        <span class="meta">📅 Вс, 24 января 2027<br>🕒 15:00</span>
-      </span>
-    </button>
-  </div>
+  <div class="games" id="games"></div>
 
   <p id="choice"></p>
 
@@ -295,24 +289,43 @@
   });
 
   // ---------- Game choice ----------
-  const games = document.querySelectorAll('.game');
+  // Heimspiele Januar 2027 laut frankfurt-skyliners.de (Stand Dez. 2026)
+  const GAMES = [
+    { key: 'ankara',  opp: 'Türk Telekom Ankara',   logo: null, abbr: 'TTA', comp: 'euro', day: 'Ср', date: '6 января 2027',  d: '6 января',  time: '19:30' },
+    { key: 'bayern',  opp: 'FC Bayern Basketball',  logo: 'assets/logo-bayern.png', comp: 'bbl', day: 'Вс', date: '10 января 2027', d: '10 января', time: '18:00' },
+    { key: 'rostock', opp: 'Rostock Seawolves',     logo: null, abbr: 'ROS', comp: 'bbl',  day: 'Ср', date: '20 января 2027', d: '20 января', time: '20:00' },
+    { key: 'mbc',     opp: 'Syntainics MBC',        logo: 'assets/logo-mbc.png', comp: 'bbl', day: 'Вс', date: '24 января 2027', d: '24 января', time: '15:00' },
+    { key: 'ulm',     opp: 'ratiopharm ulm',        logo: null, abbr: 'ULM', comp: 'bbl',  day: 'Ср', date: '27 января 2027', d: '27 января', time: '20:00' },
+    { key: 'chemnitz',opp: 'NINERS Chemnitz',       logo: null, abbr: 'NIN', comp: 'bbl',  day: 'Сб', date: '30 января 2027', d: '30 января', time: '18:30' },
+  ];
+  const COMP = { bbl: 'Бундеслига', euro: 'Еврокубок' };
+  const wrap = document.getElementById('games');
+  wrap.innerHTML = GAMES.map(g => `
+    <button class="game" data-choice="${g.key}">
+      <span class="badge">✓ Выбрано</span>
+      ${g.logo ? `<img src="${g.logo}" alt="${g.opp}">` : `<span class="crest" aria-hidden="true">${g.abbr}</span>`}
+      <span>
+        <span class="vs">Skyliners против <span class="comp ${g.comp}">${COMP[g.comp]}</span></span>
+        <span class="team" style="display:block">${g.opp}</span>
+        <span class="meta">📅 ${g.day}, ${g.date}<br>⏰ ${g.time}</span>
+      </span>
+    </button>`).join('');
+  const games = wrap.querySelectorAll('.game');
   const choice = document.getElementById('choice');
-  const labels = {
-    bayern: 'Отличный выбор! 10 января — Skyliners против Баварии! 🏀',
-    mbc: 'Отличный выбор! 24 января — Skyliners против MBC! 🏀'
-  };
+  const byKey = Object.fromEntries(GAMES.map(g => [g.key, g]));
   function pick(key, celebrate) {
-    games.forEach(g => {
-      const on = g.dataset.choice === key;
-      g.classList.toggle('picked', on);
-      g.classList.toggle('dim', !on);
+    const g = byKey[key];
+    games.forEach(el => {
+      const on = el.dataset.choice === key;
+      el.classList.toggle('picked', on);
+      el.classList.toggle('dim', !on);
     });
-    choice.textContent = labels[key] + ' Скажи мне — и я куплю билеты 🎟️';
+    choice.textContent = `Отличный выбор! ${g.d} — Skyliners против ${g.opp}! 🏀 Скажи мне — и я куплю билеты 🎟️`;
     try { localStorage.setItem('xmasdad-choice', key); } catch (e) {}
     if (celebrate) confetti(25);
   }
-  games.forEach(g => g.addEventListener('click', () => pick(g.dataset.choice, true)));
-  try { const saved = localStorage.getItem('xmasdad-choice'); if (saved && labels[saved]) pick(saved, false); } catch (e) {}
+  games.forEach(el => el.addEventListener('click', () => pick(el.dataset.choice, true)));
+  try { const saved = localStorage.getItem('xmasdad-choice'); if (saved && byKey[saved]) pick(saved, false); } catch (e) {}
 </script>
 </body>
 </html>
